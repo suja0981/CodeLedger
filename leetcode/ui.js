@@ -191,7 +191,7 @@ async function handleNoteSave() {
             problemName: directory,
             filename: 'NOTE.md',
             sha,
-            commitMsg: `Add/update notes for ${slug} - LeetSync`,
+            commitMsg: `Add/update notes for ${slug} - CodeLedger`,
           },
         },
         response => {
@@ -258,12 +258,12 @@ function renderMarkdown(md) {
 
 // ── AI Modal ────────────────────────────────────────────────────────────────
 function injectAIModal() {
-  if (document.getElementById('leetsync-ai-modal')) return;
+  if (document.getElementById('codeledger-ai-modal')) return;
 
   const style = document.createElement('style');
-  style.id = 'leetsync-ai-styles';
+  style.id = 'codeledger-ai-styles';
   style.textContent = `
-    #leetsync-ai-modal {
+    #codeledger-ai-modal {
       position: fixed;
       right: 20px;
       top: 72px;
@@ -281,10 +281,10 @@ function injectAIModal() {
       overflow: hidden;
       resize: both;
     }
-    #leetsync-ai-modal.visible { display: flex; }
+    #codeledger-ai-modal.visible { display: flex; }
 
     /* Header */
-    #leetsync-ai-header {
+    #codeledger-ai-header {
       padding: 11px 14px;
       background: #252525;
       border-bottom: 1px solid #333;
@@ -295,8 +295,8 @@ function injectAIModal() {
       user-select: none;
       cursor: grab;
     }
-    #leetsync-ai-header:active { cursor: grabbing; }
-    #leetsync-ai-title {
+    #codeledger-ai-header:active { cursor: grabbing; }
+    #codeledger-ai-title {
       font-size: 13px;
       font-weight: 700;
       color: #f0f6fc;
@@ -305,7 +305,7 @@ function injectAIModal() {
       align-items: center;
       gap: 6px;
     }
-    #leetsync-ai-title::before { content: '🤖'; font-size: 14px; }
+    #codeledger-ai-title::before { content: '🤖'; font-size: 14px; }
     .ls-model-badge {
       font-size: 10px;
       font-weight: 500;
@@ -333,7 +333,7 @@ function injectAIModal() {
     .ls-header-btn:hover { background: #333; color: #e6edf3; }
 
     /* Content area */
-    #leetsync-ai-content {
+    #codeledger-ai-content {
       padding: 16px;
       overflow-y: auto;
       flex: 1;
@@ -341,8 +341,8 @@ function injectAIModal() {
       line-height: 1.65;
       color: #c9d1d9;
     }
-    #leetsync-ai-content::-webkit-scrollbar { width: 5px; }
-    #leetsync-ai-content::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    #codeledger-ai-content::-webkit-scrollbar { width: 5px; }
+    #codeledger-ai-content::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
 
     /* Skeleton loader */
     .ls-skeleton-line {
@@ -356,22 +356,22 @@ function injectAIModal() {
     @keyframes ls-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
     /* Markdown styles */
-    #leetsync-ai-content h1, #leetsync-ai-content h2, #leetsync-ai-content h3, #leetsync-ai-content h4 {
+    #codeledger-ai-content h1, #codeledger-ai-content h2, #codeledger-ai-content h3, #codeledger-ai-content h4 {
       color: #f0f6fc;
       font-weight: 700;
       margin: 14px 0 6px;
       line-height: 1.3;
     }
-    #leetsync-ai-content h1 { font-size: 16px; border-bottom: 1px solid #333; padding-bottom: 6px; }
-    #leetsync-ai-content h2 { font-size: 14px; color: #e6edf3; }
-    #leetsync-ai-content h3 { font-size: 13px; color: #d2a8ff; }
-    #leetsync-ai-content h4 { font-size: 12px; color: #7d8590; text-transform: uppercase; letter-spacing: 0.5px; }
-    #leetsync-ai-content p { margin-bottom: 10px; }
-    #leetsync-ai-content strong { color: #f0f6fc; font-weight: 600; }
-    #leetsync-ai-content em { color: #b3d1ff; font-style: italic; }
-    #leetsync-ai-content ul, #leetsync-ai-content ol { padding-left: 18px; margin-bottom: 10px; }
-    #leetsync-ai-content li { margin-bottom: 4px; }
-    #leetsync-ai-content pre {
+    #codeledger-ai-content h1 { font-size: 16px; border-bottom: 1px solid #333; padding-bottom: 6px; }
+    #codeledger-ai-content h2 { font-size: 14px; color: #e6edf3; }
+    #codeledger-ai-content h3 { font-size: 13px; color: #d2a8ff; }
+    #codeledger-ai-content h4 { font-size: 12px; color: #7d8590; text-transform: uppercase; letter-spacing: 0.5px; }
+    #codeledger-ai-content p { margin-bottom: 10px; }
+    #codeledger-ai-content strong { color: #f0f6fc; font-weight: 600; }
+    #codeledger-ai-content em { color: #b3d1ff; font-style: italic; }
+    #codeledger-ai-content ul, #codeledger-ai-content ol { padding-left: 18px; margin-bottom: 10px; }
+    #codeledger-ai-content li { margin-bottom: 4px; }
+    #codeledger-ai-content pre {
       background: #0d1117;
       border: 1px solid #30363d;
       border-radius: 6px;
@@ -379,7 +379,7 @@ function injectAIModal() {
       overflow-x: auto;
       margin: 10px 0;
     }
-    #leetsync-ai-content pre code {
+    #codeledger-ai-content pre code {
       font-family: 'Fira Code', 'Monaco', 'Menlo', 'Courier New', monospace;
       font-size: 12px;
       color: #e6edf3;
@@ -387,7 +387,7 @@ function injectAIModal() {
       padding: 0;
       border: none;
     }
-    #leetsync-ai-content .inline-code {
+    #codeledger-ai-content .inline-code {
       background: rgba(110,118,129,0.2);
       border: 1px solid #30363d;
       border-radius: 4px;
@@ -396,8 +396,8 @@ function injectAIModal() {
       font-size: 12px;
       color: #ff7b72;
     }
-    #leetsync-ai-content hr { border: none; border-top: 1px solid #30363d; margin: 14px 0; }
-    #leetsync-ai-content blockquote {
+    #codeledger-ai-content hr { border: none; border-top: 1px solid #30363d; margin: 14px 0; }
+    #codeledger-ai-content blockquote {
       border-left: 3px solid #f97316;
       background: rgba(249,115,22,0.07);
       padding: 8px 12px;
@@ -407,7 +407,7 @@ function injectAIModal() {
     }
 
     /* Footer */
-    #leetsync-ai-footer {
+    #codeledger-ai-footer {
       padding: 8px 14px;
       background: #1a1a1a;
       border-top: 1px solid #2a2a2a;
@@ -474,34 +474,34 @@ function injectAIModal() {
   document.head.appendChild(style);
 
   const modal = document.createElement('div');
-  modal.id = 'leetsync-ai-modal';
+  modal.id = 'codeledger-ai-modal';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-label', 'CodeLedger AI Analysis');
   modal.innerHTML = `
-    <div id="leetsync-ai-header">
-      <span id="leetsync-ai-title">AI Analysis</span>
-      <button class="ls-header-btn" id="leetsync-ai-close" title="Close" aria-label="Close AI panel">✕</button>
+    <div id="codeledger-ai-header">
+      <span id="codeledger-ai-title">AI Analysis</span>
+      <button class="ls-header-btn" id="codeledger-ai-close" title="Close" aria-label="Close AI panel">✕</button>
     </div>
-    <div id="leetsync-ai-content"></div>
-    <div id="leetsync-ai-footer">
+    <div id="codeledger-ai-content"></div>
+    <div id="codeledger-ai-footer">
       <span class="ls-footer-hint">Powered by OpenAI</span>
-      <button class="ls-copy-btn" id="leetsync-ai-copy" title="Copy analysis to clipboard">📋 Copy</button>
+      <button class="ls-copy-btn" id="codeledger-ai-copy" title="Copy analysis to clipboard">📋 Copy</button>
     </div>
   `;
   document.body.appendChild(modal);
 
   // Close button
-  document.getElementById('leetsync-ai-close').addEventListener('click', () => {
+  document.getElementById('codeledger-ai-close').addEventListener('click', () => {
     modal.classList.remove('visible');
   });
 
   // Copy button
-  document.getElementById('leetsync-ai-copy').addEventListener('click', () => {
-    const content = document.getElementById('leetsync-ai-content');
+  document.getElementById('codeledger-ai-copy').addEventListener('click', () => {
+    const content = document.getElementById('codeledger-ai-content');
     const text = content?.innerText || '';
     if (!text.trim()) return;
     navigator.clipboard.writeText(text).then(() => {
-      const btn = document.getElementById('leetsync-ai-copy');
+      const btn = document.getElementById('codeledger-ai-copy');
       btn.textContent = '✓ Copied!';
       btn.classList.add('copied');
       setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2000);
@@ -509,7 +509,7 @@ function injectAIModal() {
   });
 
   // Drag to reposition
-  makeDraggable(modal, document.getElementById('leetsync-ai-header'));
+  makeDraggable(modal, document.getElementById('codeledger-ai-header'));
 
   // Update model badge with active provider
   chrome.storage.local.get(null).then(data => {
@@ -520,15 +520,15 @@ function injectAIModal() {
     const model = data[modelKeys[provider]] || defaultModels[provider] || 'unknown';
     const label = providerLabels[provider] || provider;
 
-    const title = document.getElementById('leetsync-ai-title');
+    const title = document.getElementById('codeledger-ai-title');
     const badge = document.createElement('span');
     badge.className = 'ls-model-badge';
-    badge.id = 'leetsync-model-badge';
+    badge.id = 'codeledger-model-badge';
     badge.textContent = `${label}: ${model}`;
     title.appendChild(badge);
 
     // Update footer hint
-    const footerHint = document.querySelector('#leetsync-ai-footer .ls-footer-hint');
+    const footerHint = document.querySelector('#codeledger-ai-footer .ls-footer-hint');
     if (footerHint) footerHint.textContent = `Powered by ${label}`;
   }).catch(() => {});
 }
@@ -579,26 +579,26 @@ function renderAPIKeyPrompt(container) {
           Enter your OpenAI API key to enable AI analysis. It will be saved locally and never sent to any third-party server.
         </div>
         <div>
-          <label for="leetsync-api-key-input">OpenAI API Key</label>
+          <label for="codeledger-api-key-input">OpenAI API Key</label>
           <input
-            id="leetsync-api-key-input"
+            id="codeledger-api-key-input"
             type="password"
             class="ls-api-input"
             placeholder="sk-..."
           />
         </div>
         <div class="ls-api-actions">
-          <button id="leetsync-save-api-key" class="ls-btn ls-btn-primary">Save &amp; Continue</button>
-          <button id="leetsync-open-options" class="ls-btn ls-btn-ghost">Open Settings</button>
+          <button id="codeledger-save-api-key" class="ls-btn ls-btn-primary">Save &amp; Continue</button>
+          <button id="codeledger-open-options" class="ls-btn ls-btn-ghost">Open Settings</button>
         </div>
-        <div id="leetsync-api-key-status" class="ls-status-text"></div>
+        <div id="codeledger-api-key-status" class="ls-status-text"></div>
       </div>
     `;
 
-    const input  = document.getElementById('leetsync-api-key-input');
-    const saveBtn = document.getElementById('leetsync-save-api-key');
-    const optBtn  = document.getElementById('leetsync-open-options');
-    const statusEl = document.getElementById('leetsync-api-key-status');
+    const input  = document.getElementById('codeledger-api-key-input');
+    const saveBtn = document.getElementById('codeledger-save-api-key');
+    const optBtn  = document.getElementById('codeledger-open-options');
+    const statusEl = document.getElementById('codeledger-api-key-status');
 
     input?.focus();
 
@@ -713,9 +713,9 @@ async function handleAIClick(event) {
   event.preventDefault();
   injectAIModal();
 
-  const modal   = document.getElementById('leetsync-ai-modal');
-  const content = document.getElementById('leetsync-ai-content');
-  const badge   = document.getElementById('leetsync-model-badge');
+  const modal   = document.getElementById('codeledger-ai-modal');
+  const content = document.getElementById('codeledger-ai-content');
+  const badge   = document.getElementById('codeledger-model-badge');
 
   modal.classList.add('visible');
   showSkeleton(content);
@@ -759,12 +759,12 @@ async function handleAIClick(event) {
  * - Auto-shown only on /problems/* pages.
  */
 function injectFloatingLauncher() {
-  if (document.getElementById('leetsync-launcher')) return;
+  if (document.getElementById('codeledger-launcher')) return;
 
   const style = document.createElement('style');
-  style.id = 'leetsync-launcher-styles';
+  style.id = 'codeledger-launcher-styles';
   style.textContent = `
-    #leetsync-launcher {
+    #codeledger-launcher {
       position: fixed;
       right: 0;
       top: 42%;
@@ -869,12 +869,12 @@ function injectFloatingLauncher() {
     }
 
     /* ── Hidden on non-problem pages ── */
-    #leetsync-launcher.ls-hidden { display: none !important; }
+    #codeledger-launcher.ls-hidden { display: none !important; }
   `;
   document.head.appendChild(style);
 
   const launcher = document.createElement('div');
-  launcher.id = 'leetsync-launcher';
+  launcher.id = 'codeledger-launcher';
   launcher.innerHTML = `
     <div id="ls-grip">
       <span></span><span></span><span></span>
@@ -927,7 +927,7 @@ function injectFloatingLauncher() {
 }
 
 function updateLauncherVisibility() {
-  const launcher = document.getElementById('leetsync-launcher');
+  const launcher = document.getElementById('codeledger-launcher');
   if (!launcher) return;
   const isProblemPage = /\/problems\/.+/.test(window.location.pathname);
   launcher.classList.toggle('ls-hidden', !isProblemPage);
@@ -941,7 +941,7 @@ function initAIButtonObserver() {
   new MutationObserver(() => {
     if (window.location.pathname !== lastPath) {
       lastPath = window.location.pathname;
-      if (!document.getElementById('leetsync-launcher')) {
+      if (!document.getElementById('codeledger-launcher')) {
         injectFloatingLauncher();
       } else {
         updateLauncherVisibility();

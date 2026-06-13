@@ -1,5 +1,5 @@
 /**
- * GitHub OAuth Device Flow constants and logic for LeetSync extension.
+ * GitHub OAuth Device Flow constants and logic for CodeLedger extension.
  * Handles device code retrieval and polling for access tokens.
  * @module config/oauth
  */

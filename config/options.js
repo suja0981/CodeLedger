@@ -639,7 +639,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     optionsManager = new OptionsManager();
     await optionsManager.init();
   } catch (error) {
-    console.error('[LeetSync] Failed to initialize options page:', error);
+    console.error('[CodeLedger] Failed to initialize options page:', error);
     const statusEl = $('status-message');
     if (statusEl) {
       statusEl.textContent = 'Failed to load options. Please refresh.';

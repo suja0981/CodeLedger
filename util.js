@@ -57,42 +57,7 @@ function assert(truthy, msg) {
   }
 }
 
-/**
- * Returns a function that can be immediately invoked but will start
- * a timeout of 'wait' milliseconds before it can be called again.
- * @param {Function} func to be called after wait
- * @param {number} wait time in ms
- * @param {boolean} invokeBeforeTimeout true if you want to invoke func before waiting
- * @returns {Function}
- */
-function debounce(func, wait, invokeBeforeTimeout) {
-  let timeout;
-  return function () {
-    const context = this;
-    const args = arguments;
-    const later = function () {
-      timeout = null;
-      if (!invokeBeforeTimeout) func.apply(context, args);
-    };
-    const callNow = invokeBeforeTimeout && !timeout;
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-    if (callNow) func.apply(context, args);
-  };
-}
 
-/**
- * Delays the execution of a function by the specified time (in milliseconds)
- * and then executes the function with the provided arguments.
- *
- * @param {Function} func - The function to be executed after the delay.
- * @param {number} wait - The number of milliseconds to wait before executing the function.
- * @param {...*} [args] - Additional arguments to pass to the function when it is called.
- * @returns {Promise<*>} A promise that resolves with the result of the function execution.
- */
-function delay(func, wait, ...args) {
-  return new Promise(resolve => setTimeout(() => resolve(func(...args)), wait));
-}
 
 /**
  *
@@ -118,32 +83,7 @@ function getDifficulty(difficulty) {
   return DIFFICULTY[difficulty] ?? DIFFICULTY.UNKNOWN;
 }
 
-/**
- * Checks if an HTML Collection exists and has elements
- * @param {HTMLCollectionOf<Element>} elem
- * @returns
- */
-function checkElem(elem) {
-  return elem && elem.length > 0;
-}
 
-/** @param {string} string @returns {string} problem slug, e.g. 0001-two-sum */
-function convertToSlug(string) {
-  const a = 'àáâäæãåāăąçćčđďèéêëēėęěğǵḧîïíīįìłḿñńǹňôöòóœøōõőṕŕřßśšşșťțûüùúūǘůűųẃẍÿýžźż·/_,:;';
-  const b = 'aaaaaaaaaacccddeeeeeeeegghiiiiiilmnnnnoooooooooprrsssssttuuuuuuuuuwxyyzzz------';
-  const p = new RegExp(a.split('').join('|'), 'g');
-
-  return string
-    .toString()
-    .toLowerCase()
-    .replace(/\s+/g, '-') // Replace spaces with -
-    .replace(p, c => b.charAt(a.indexOf(c))) // Replace special characters
-    .replace(/&/g, '-and-') // Replace & with 'and'
-    .replace(/[^\w\-]+/g, '') // Remove all non-word characters
-    .replace(/\-\-+/g, '-') // Replace multiple - with single -
-    .replace(/^-+/, '') // Trim - from start of text
-    .replace(/-+$/, ''); // Trim - from end of text
-}
 
 function addLeadingZeros(title) {
   const maxTitlePrefixLength = 4;
@@ -158,54 +98,7 @@ function formatStats(time, timePercentile, space, spacePercentile) {
   return `Time: ${time} (${timePercentile}%), Space: ${space} (${spacePercentile}%) - CodeLedger`;
 }
 
-function isObject(obj) {
-  return obj && typeof obj === 'object' && !Array.isArray(obj);
-}
 
-function mergeDeep(target, source) {
-  for (const key in source) {
-    if (isObject(source[key])) {
-      if (!target[key]) {
-        Object.assign(target, { [key]: {} });
-      }
-      mergeDeep(target[key], source[key]);
-    } else {
-      Object.assign(target, { [key]: source[key] });
-    }
-  }
-}
-
-function mergeStats(obj1, obj2) {
-  function countDifficulties(shas) {
-    const difficulties = { easy: 0, medium: 0, hard: 0, solved: 0 };
-    for (const problem in shas) {
-      if ('difficulty' in shas[problem]) {
-        const difficulty = shas[problem].difficulty;
-        if (difficulty in difficulties) {
-          difficulties[difficulty]++;
-        }
-      }
-    }
-    for (let value of Object.values(difficulties)) {
-      difficulties.solved += value;
-    }
-    return difficulties;
-  }
-
-  const merged = {};
-  mergeDeep(merged, obj1);
-  mergeDeep(merged, obj2);
-
-  const shas = merged.shas || {};
-  const difficulties = countDifficulties(shas);
-
-  merged.easy = difficulties.easy;
-  merged.medium = difficulties.medium;
-  merged.hard = difficulties.hard;
-  merged.solved = difficulties.solved;
-
-  return merged;
-}
 
 /**
  * Decodes a base64-encoded string.
@@ -230,10 +123,6 @@ export async function migrateStorageKeys() {
 export {
   addLeadingZeros,
   assert,
-  checkElem,
-  convertToSlug,
-  debounce,
-  delay,
   DIFFICULTY,
   formatStats,
   getBrowser,
@@ -241,8 +130,5 @@ export {
   isEmptyObject,
   languages,
   CodeLedgerError,
-  isObject,
-  mergeDeep,
-  mergeStats,
   decode,
 }; 

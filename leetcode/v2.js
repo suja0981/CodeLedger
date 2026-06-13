@@ -501,28 +501,7 @@ LeetCodeV2.prototype.getQuestionFromDetail = function (questionDetail) {
   return qn;
 };
 
-/**
- * Extracts company tags from the problem detail object.
- * @param {Object} questionDetail - The problem detail object.
- * @returns {string[]} Array of company tag names.
- */
-LeetCodeV2.prototype.getCompanyTagsFromDetail = function (questionDetail) {
-  if (questionDetail.companyTagStats == null) {
-    return [];
-  }
-  return JSON.parse(questionDetail.companyTagStats)
-    .map(tag => tag.name)
-    .filter(tag => tag != null);
-};
 
-/**
- * Extracts topic tags from the problem detail object.
- * @param {Object} questionDetail - The problem detail object.
- * @returns {string[]} Array of topic tag names.
- */
-LeetCodeV2.prototype.getTopicTagsFromDetail = function (questionDetail) {
-  return questionDetail.topicTags.map(tag => tag.name).filter(tag => tag != null);
-};
 
 /**
  * Formats the problem name from the problem detail object.
@@ -601,14 +580,7 @@ LeetCodeV2.prototype.getStatsFromSubmission = function (submission) {
   return 'Solution submitted successfully - CodeLedger';
 };
 
-/**
- * Extracts notes from the problem detail object.
- * @param {Object} questionDetail - The problem detail object.
- * @returns {string} The notes content, or empty string if not found.
- */
-LeetCodeV2.prototype.getNotesFromDetail = function (questionDetail) {
-  return questionDetail.solution?.content ?? '';
-};
+
 
 /**
  * Gets the file extension for the submission's language.

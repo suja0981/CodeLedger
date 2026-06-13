@@ -59,8 +59,7 @@
           "leetcode/ui.js",
           "leetcode/api.js",
           "leetcode/ai.js",
-          "config/settings.js",
-          "versions.js"
+          "config/settings.js"
         ],
         "matches": [
           "https://leetcode.com/*"

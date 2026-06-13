@@ -22,7 +22,7 @@ window.addEventListener('codeledger:accepted', (event) => {
     {
       type: 'LEETCODE_SUBMISSION_SUCCESS',
       submissionId,
-      source: 'leetsync-extension',
+      source: 'codeledger-extension',
     },
     '*'
   );
@@ -83,7 +83,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       {
         type: 'LEETCODE_SUBMISSION_SUCCESS',
         submissionId: request.submissionId,
-        source: 'leetsync-extension',
+        source: 'codeledger-extension',
       },
       '*'
     );
@@ -95,7 +95,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       {
         type: 'DEVICE_CODE_RECEIVED',
         payload: request.payload,
-        source: 'leetsync-extension',
+        source: 'codeledger-extension',
       },
       '*'
     );
@@ -107,7 +107,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       {
         type: 'PARSE_SUBMISSION',
         submissionId: request.submissionId,
-        source: 'leetsync-extension',
+        source: 'codeledger-extension',
       },
       '*'
     );
@@ -115,7 +115,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     // Listen for response from injected script
     const responseHandler = (event) => {
       if (
-        event.data.source === 'leetsync-main' &&
+        event.data.source === 'codeledger-main' &&
         event.data.type === 'PARSE_SUBMISSION_RESPONSE'
       ) {
         window.removeEventListener('message', responseHandler);
@@ -150,7 +150,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 // ── Step 5: Page → Background message bridge ─────────────────────────────────
 window.addEventListener('message', (event) => {
   if (event.origin !== window.location.origin) return;
-  if (event.data.source !== 'leetsync-main') return;
+  if (event.data.source !== 'codeledger-main') return;
 
   chrome.runtime.sendMessage(event.data, (response) => {
     if (chrome.runtime.lastError) {
@@ -162,7 +162,7 @@ window.addEventListener('message', (event) => {
       {
         type: event.data.type + '_RESPONSE',
         response,
-        source: 'leetsync-extension',
+        source: 'codeledger-extension',
       },
       '*'
     );

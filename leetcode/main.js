@@ -17,7 +17,6 @@
 export async function main() {
   // Dynamically import all dependencies
   const { getBrowser, CodeLedgerError } = await import(chrome.runtime.getURL('../util.js'));
-  const versions = await import(chrome.runtime.getURL('../versions.js'));
   const { loader } = await import(chrome.runtime.getURL('leetcode/core.js'));
   const { init: initUI } = await import(chrome.runtime.getURL('leetcode/ui.js'));
 
@@ -28,7 +27,7 @@ export async function main() {
 
   // Listen for messages from content script (e.g., submission parsing)
   window.addEventListener('message', (event) => {
-    if (event.data.source === 'leetsync-extension' && event.data.type === 'PARSE_SUBMISSION') {
+    if (event.data.source === 'codeledger-extension' && event.data.type === 'PARSE_SUBMISSION') {
       import('./v2.js').then(module => {
         const LeetCodeV2 = module.LeetCodeV2;
         const leetcode = new LeetCodeV2();
@@ -38,26 +37,26 @@ export async function main() {
             window.postMessage({
               type: 'PARSE_SUBMISSION_RESPONSE',
               response: result,
-              source: 'leetsync-main'
+              source: 'codeledger-main'
             }, '*');
           })
           .catch(error => {
             window.postMessage({
               type: 'PARSE_SUBMISSION_RESPONSE',
               response: { error: error.message },
-              source: 'leetsync-main'
+              source: 'codeledger-main'
             }, '*');
           });
       }).catch(error => {
         window.postMessage({
           type: 'PARSE_SUBMISSION_RESPONSE',
           response: { error: 'Failed to load LeetCode parser' },
-          source: 'leetsync-main'
+          source: 'codeledger-main'
         }, '*');
       });
     }
     
-    if (event.data.source === 'leetsync-extension' && event.data.type === 'LEETCODE_SUBMISSION_SUCCESS') {
+    if (event.data.source === 'codeledger-extension' && event.data.type === 'LEETCODE_SUBMISSION_SUCCESS') {
       try {
         loader(event.data.submissionId);
       } catch (error) {
