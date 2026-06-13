@@ -1,0 +1,77 @@
+{
+    "manifest_version": 3,
+    "name": "CodeLedger",
+    "version": "1.1",
+    "description": "An extension to automatically upload your LeetCode submissions to GitHub",
+    "permissions": [
+      "storage",
+      "unlimitedStorage",
+      "webRequest",
+      "identity",
+      "notifications",
+      "activeTab",
+      "tabs",
+      "cookies"
+    ],
+    "host_permissions": [
+      "https://leetcode.com/*",
+      "https://api.github.com/*",
+      "https://github.com/*",
+      "https://api.openai.com/*",
+      "https://generativelanguage.googleapis.com/*",
+      "https://api.groq.com/*",
+      "https://openrouter.ai/*"
+    ],
+    "action": {
+      "default_popup": "popup.html",
+      "default_icon": {
+        "16": "icons/icon.png",
+        "24": "icons/icon.png",
+        "32": "icons/icon.png",
+        "48": "icons/icon.png",
+        "128": "icons/icon.png"
+      }
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://leetcode.com/*"
+        ],
+        "js": [
+          "content.js"
+        ],
+        "run_at": "document_end",
+        "all_frames": false
+      }
+    ],
+    "background": {
+      "service_worker": "background.js"
+    },
+    "options_page": "config/options.html",
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "interceptor.js",
+          "util.js",
+          "leetcode/main.js",
+          "leetcode/v2.js",
+          "leetcode/core.js",
+          "leetcode/ui.js",
+          "leetcode/api.js",
+          "leetcode/ai.js",
+          "config/settings.js",
+          "versions.js"
+        ],
+        "matches": [
+          "https://leetcode.com/*"
+        ]
+      }
+    ],
+    "icons": {
+      "16": "icons/icon.png",
+      "24": "icons/icon.png",
+      "32": "icons/icon.png",
+      "48": "icons/icon.png",
+      "128": "icons/icon.png"
+    }
+  }

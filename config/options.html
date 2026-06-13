@@ -1,0 +1,246 @@
+<!--
+  LeetSync Options / Settings Page
+  ----------------------------------
+  Handles GitHub OAuth authentication, repository creation or linking,
+  AI analysis configuration, and general extension settings.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeLedger Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+
+    <!-- ── Header ── -->
+    <div class="options-header">
+      <div class="logo-mark"><img src="../icons/icon.png" alt="CodeLedger"></div>
+      <div>
+        <h1>CodeLedger</h1>
+        <p class="header-sub">Settings &amp; Configuration</p>
+      </div>
+    </div>
+
+    <!-- ── Step 1: Authentication ── -->
+    <div id="auth-section" class="section-card">
+      <div class="section-header">
+        <span class="step-badge">1</span>
+        <div>
+          <div class="section-title">Connect GitHub</div>
+          <div class="section-desc">Authorize LeetSync to push your solutions to GitHub.</div>
+        </div>
+      </div>
+      <button id="auth-button" type="button" class="btn btn-primary" aria-label="Authenticate with GitHub">
+        <svg height="16" viewBox="0 0 16 16" width="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Authenticate with GitHub
+      </button>
+    </div>
+
+    <!-- ── Step 1b: Device Flow ── -->
+    <div id="device-flow-section" class="section-card hidden">
+      <div class="section-header">
+        <span class="step-badge step-active">⏳</span>
+        <div>
+          <div class="section-title">Authorize on GitHub</div>
+          <div class="section-desc">Go to <a href="https://github.com/login/device" target="_blank" rel="noopener noreferrer" id="device-link">github.com/login/device</a> and enter this code:</div>
+        </div>
+      </div>
+      <div id="user-code" class="user-code-box" title="Click to copy" role="button" tabindex="0" aria-label="User verification code — click to copy">
+        <span id="user-code-text"></span>
+        <span class="copy-hint">Click to copy</span>
+      </div>
+      <p class="small-text">
+        <span class="loading-indicator" aria-hidden="true">●</span>
+        Waiting for authorization…
+      </p>
+    </div>
+
+    <!-- ── Step 2: Repository ── -->
+    <div id="repo-section" class="section-card hidden">
+      <div class="section-header">
+        <span class="step-badge">2</span>
+        <div>
+          <div class="section-title">Link a Repository</div>
+          <div class="section-desc">Create a new repo or connect an existing one.</div>
+        </div>
+      </div>
+
+      <!-- Tab switcher -->
+      <div class="tab-switcher" role="tablist" aria-label="Repository options">
+        <button class="tab-btn tab-active" id="tab-create" role="tab" aria-selected="true">Create New</button>
+        <button class="tab-btn" id="tab-link" role="tab" aria-selected="false">Link Existing</button>
+      </div>
+
+      <!-- Create new repo panel -->
+      <div id="panel-create" class="tab-panel">
+        <label class="input-label" for="repo-name">New repository name</label>
+        <input
+          type="text"
+          id="repo-name"
+          name="repo-name"
+          class="text-input"
+          placeholder="e.g., LeetCode-Solutions"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="100"
+          aria-describedby="repo-name-help"
+        >
+        <div class="input-help" id="repo-name-help">
+          Letters, numbers, hyphens, dots, and underscores only.
+        </div>
+        <button id="create-repo-button" type="button" class="btn btn-primary" style="margin-top:12px" aria-label="Create and link repository">
+          Create &amp; Link Repository
+        </button>
+      </div>
+
+      <!-- Link existing repo panel -->
+      <div id="panel-link" class="tab-panel hidden">
+        <label class="input-label" for="existing-repo-name">Existing repository name</label>
+        <input
+          type="text"
+          id="existing-repo-name"
+          name="existing-repo-name"
+          class="text-input"
+          placeholder="e.g., my-existing-repo"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="100"
+          aria-describedby="existing-repo-help"
+        >
+        <div class="input-help" id="existing-repo-help">
+          Enter the exact name of your existing GitHub repository.
+        </div>
+        <button id="link-repo-button" type="button" class="btn btn-secondary" style="margin-top:12px" aria-label="Link existing repository">
+          Link Repository
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Settings (Connected) ── -->
+    <div id="settings-section" class="section-card hidden">
+      <!-- Connected repo banner -->
+      <div class="connected-banner">
+        <span class="connected-icon">✅</span>
+        <div>
+          <div class="connected-label">Connected to</div>
+          <strong id="repo-link" class="connected-repo"></strong>
+        </div>
+      </div>
+
+      <!-- AI Analysis Card -->
+      <div class="ai-card">
+        <div class="ai-card-header">
+          <span class="ai-icon">🤖</span>
+          <div>
+            <div class="ai-title">AI Analysis</div>
+            <div class="ai-sub">Powered by OpenAI, Gemini, Groq, or OpenRouter — pushed with each solution.</div>
+          </div>
+          <label class="toggle-switch" title="Enable / disable AI analysis">
+            <input type="checkbox" id="ai-analysis-toggle" aria-label="Enable AI Analysis">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div id="ai-settings-body" class="ai-settings-body">
+          <div class="input-group">
+            <label class="input-label" for="ai-provider-select">AI Provider</label>
+            <select id="ai-provider-select" class="select-input" aria-label="Select AI provider">
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="gemini">Google Gemini (Free Tier)</option>
+              <option value="groq">Groq Llama (Ultra Fast &amp; Free)</option>
+              <option value="openrouter">OpenRouter (Free Models Available)</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="ai-api-key" id="ai-api-key-label">OpenAI API Key</label>
+            <div class="input-with-action">
+              <input
+                type="password"
+                id="ai-api-key"
+                class="text-input"
+                placeholder="sk-..."
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <button type="button" id="toggle-key-visibility" class="btn-icon" title="Show / hide key" aria-label="Toggle API key visibility">👁</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="ai-model-select">AI Model</label>
+            <select id="ai-model-select" class="select-input" aria-label="Select AI model">
+              <option value="gpt-4o-mini">gpt-4o-mini (Fast &amp; Affordable ⭐)</option>
+              <option value="gpt-4o">gpt-4o (Most Capable)</option>
+              <option value="gpt-4">gpt-4 (Legacy)</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="ai-language-select">Response Language</label>
+            <select id="ai-language-select" class="select-input" aria-label="AI response language">
+              <option value="English">English (default)</option>
+              <option value="Hindi">Hindi — हिन्दी</option>
+              <option value="Spanish">Spanish — Español</option>
+              <option value="French">French — Français</option>
+              <option value="German">German — Deutsch</option>
+              <option value="Chinese">Chinese — 中文</option>
+              <option value="Japanese">Japanese — 日本語</option>
+              <option value="Korean">Korean — 한국어</option>
+              <option value="Portuguese">Portuguese — Português</option>
+              <option value="Arabic">Arabic — العربية</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button id="save-ai-settings" type="button" class="btn btn-primary">Save AI Settings</button>
+          </div>
+          <div id="ai-save-status" class="status-inline" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- Folder Organisation setting -->
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">📁 Folder Organisation</div>
+          <div class="setting-desc">How to structure solutions in your repository.</div>
+        </div>
+        <select id="folder-structure-select" class="select-input select-compact" aria-label="Folder organisation strategy">
+          <option value="by-problem">By Problem (default)</option>
+          <option value="by-difficulty">By Difficulty</option>
+          <option value="by-topic">By Topic Tag</option>
+          <option value="by-date">By Month (YYYY-MM)</option>
+        </select>
+      </div>
+
+      <!-- Auto Sync setting -->
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">Auto Sync</div>
+          <div class="setting-desc">Automatically push accepted solutions to GitHub.</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="auto-sync-checkbox" aria-label="Enable auto sync">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <!-- Logout -->
+      <button id="logout-button" type="button" class="btn btn-danger" aria-label="Logout">
+        Sign Out &amp; Unlink
+      </button>
+    </div>
+
+    <!-- ── Status Message ── -->
+    <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+
+    <!-- hidden legacy elements that options.js references (keep for compat) -->
+    <div id="auth-instructions" style="display:none"></div>
+  </div>
+
+  <script src="options.js" type="module"></script>
+</body>
+</html>

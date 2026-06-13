@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeLedger</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      width: 340px;
+      background: #0d1117;
+      color: #e6edf3;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 14px 11px;
+      background: linear-gradient(135deg, #161b22, #1c2128);
+      border-bottom: 1px solid #21262d;
+    }
+    .header-logo {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-logo img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .header-title { font-size: 14px; font-weight: 700; color: #f0f6fc; letter-spacing: -0.3px; }
+    .header-subtitle { font-size: 10px; color: #7d8590; margin-top: 1px; }
+    .header-badge {
+      margin-left: auto; font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 12px; letter-spacing: 0.3px;
+    }
+    .badge-connected    { background: rgba(35,134,54,0.2);   color: #3fb950; border: 1px solid rgba(63,185,80,0.3); }
+    .badge-disconnected { background: rgba(248,81,73,0.15);  color: #f85149; border: 1px solid rgba(248,81,73,0.3); }
+
+    /* ── Main ── */
+    #main-content { padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow-y: auto; }
+    #main-content::-webkit-scrollbar { width: 4px; }
+    #main-content::-webkit-scrollbar-thumb { background: #21262d; border-radius: 2px; }
+
+    /* ── Cards ── */
+    .card {
+      background: #161b22; border: 1px solid #21262d;
+      border-radius: 9px; padding: 11px 13px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #30363d; }
+
+    /* ── Profile Row ── */
+    .profile-row { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #238636, #2ea44f);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: white;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name { font-size: 13px; font-weight: 600; color: #f0f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-repo { font-size: 10px; color: #58a6ff; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-decoration: none; }
+    .profile-repo:hover { text-decoration: underline; }
+
+    /* ── Stats ── */
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-top: 10px; }
+    .stat-item { background: #0d1117; border-radius: 7px; padding: 7px 5px; text-align: center; border: 1px solid #21262d; }
+    .stat-value { font-size: 15px; font-weight: 700; color: #f0f6fc; line-height: 1; }
+    .stat-label { font-size: 9px; color: #7d8590; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-easy   { color: #3fb950; }
+    .stat-medium { color: #d29922; }
+    .stat-hard   { color: #f85149; }
+
+    /* ── Streak Strip ── */
+    .streak-row { margin-top: 10px; }
+    .streak-label { font-size: 9px; color: #484f58; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+    .streak-grid { display: flex; gap: 3px; }
+    .streak-day {
+      width: 14px; height: 14px; border-radius: 3px;
+      background: #21262d; cursor: default;
+      transition: transform 0.1s;
+      position: relative;
+    }
+    .streak-day:hover { transform: scale(1.3); z-index: 1; }
+    .streak-day[data-count="0"] { background: #21262d; }
+    .streak-day[data-count="1"] { background: rgba(35,134,54,0.5); }
+    .streak-day[data-count="2"] { background: rgba(35,134,54,0.75); }
+    .streak-day[data-count="3"] { background: #2ea44f; }
+    .streak-day.streak-today    { outline: 1px solid #58a6ff; outline-offset: 1px; }
+
+    /* ── AI Toggle Row ── */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+    .toggle-label-group { display: flex; align-items: center; gap: 7px; }
+    .toggle-icon { font-size: 13px; }
+    .toggle-text { font-size: 12px; font-weight: 500; color: #c9d1d9; }
+    .toggle-sub  { font-size: 10px; color: #7d8590; margin-top: 1px; }
+    .toggle-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0;
+      background: #30363d; border-radius: 20px; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-track::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 14px; height: 14px; background: #8b949e;
+      border-radius: 50%; transition: transform 0.2s, background 0.2s;
+    }
+    input:checked + .toggle-track { background: rgba(35,134,54,0.6); }
+    input:checked + .toggle-track::after { transform: translateX(16px); background: #3fb950; }
+
+    /* ── Queue Row ── */
+    .queue-row { display: flex; align-items: center; gap: 7px; font-size: 10px; margin-top: 8px; }
+    .queue-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .queue-dot.idle    { background: #3fb950; box-shadow: 0 0 5px rgba(63,185,80,0.5); }
+    .queue-dot.pending { background: #d29922; box-shadow: 0 0 5px rgba(210,153,34,0.5); animation: pulse-dot 1.5s infinite; }
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .queue-text { color: #8b949e; }
+    .queue-count { font-weight: 600; color: #d29922; }
+
+    /* ── Recent Syncs ── */
+    .section-title {
+      font-size: 10px; font-weight: 600; color: #484f58;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 5px; }
+    .history-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 9px;
+      background: #0d1117; border-radius: 6px;
+      border: 1px solid #21262d;
+      cursor: default;
+      transition: border-color 0.15s;
+    }
+    .history-item:hover { border-color: #30363d; }
+    .diff-badge {
+      font-size: 9px; font-weight: 700; padding: 2px 5px;
+      border-radius: 4px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .diff-easy   { background: rgba(63,185,80,0.15);  color: #3fb950; }
+    .diff-medium { background: rgba(210,153,34,0.15); color: #d29922; }
+    .diff-hard   { background: rgba(248,81,73,0.15);  color: #f85149; }
+    .diff-unknown { background: rgba(125,133,144,0.15); color: #7d8590; }
+    .history-meta { flex: 1; min-width: 0; }
+    .history-title { font-size: 11px; font-weight: 500; color: #c9d1d9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-time  { font-size: 9px; color: #484f58; margin-top: 1px; }
+    .history-lang  { font-size: 9px; color: #7d8590; flex-shrink: 0; }
+    .empty-history { text-align: center; padding: 14px 0; font-size: 11px; color: #484f58; }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%; padding: 8px 12px; border: none; border-radius: 7px;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-primary  { background: linear-gradient(135deg, #238636, #2ea44f); color: white; }
+    .btn-primary:hover { background: linear-gradient(135deg, #2ea44f, #3fb950); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(35,134,54,0.3); }
+    .btn-secondary { background: #21262d; color: #c9d1d9; border: 1px solid #30363d; }
+    .btn-secondary:hover { background: #30363d; }
+    .btn-danger { background: rgba(248,81,73,0.1); color: #f85149; border: 1px solid rgba(248,81,73,0.2); }
+    .btn-danger:hover { background: rgba(248,81,73,0.2); }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    /* ── Setup State ── */
+    #setup-state { text-align: center; padding: 6px 0; }
+    .setup-icon  { width: 40px; height: 40px; margin: 0 auto 8px; display: block; border-radius: 10px; }
+    .setup-title { font-size: 13px; font-weight: 700; color: #f0f6fc; margin-bottom: 3px; }
+    .setup-desc  { font-size: 11px; color: #7d8590; line-height: 1.5; margin-bottom: 10px; }
+
+    /* ── Skeleton ── */
+    .skeleton {
+      background: linear-gradient(90deg, #21262d 25%, #30363d 50%, #21262d 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 5px;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 7px 12px;
+      background: #0d1117; border-top: 1px solid #21262d;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-version { font-size: 10px; color: #484f58; }
+    .footer-link { font-size: 10px; color: #7d8590; text-decoration: none; cursor: pointer; }
+    .footer-link:hover { color: #58a6ff; }
+
+    .hidden { display: none !important; }
+    .divider { height: 1px; background: #21262d; margin: 8px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo"><img src="../icons/icon.png" alt="CodeLedger"></div>
+    <div>
+      <div class="header-title">CodeLedger</div>
+      <div class="header-subtitle">GitHub Sync for LeetCode</div>
+    </div>
+    <span id="connection-badge" class="header-badge badge-disconnected">● Offline</span>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content">
+
+    <!-- Loading skeleton -->
+    <div id="loading-state" class="card">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        <div class="skeleton" style="width:34px;height:34px;border-radius:50%"></div>
+        <div>
+          <div class="skeleton" style="width:90px;height:10px;margin-bottom:5px"></div>
+          <div class="skeleton" style="width:130px;height:8px"></div>
+        </div>
+      </div>
+      <div class="skeleton" style="width:100%;height:40px"></div>
+    </div>
+
+    <!-- Connected State -->
+    <div id="connected-state" class="hidden">
+
+      <!-- Profile + Stats + Streak -->
+      <div class="card">
+        <div class="profile-row">
+          <div class="avatar" id="avatar-container">
+            <span id="avatar-initials"></span>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name" id="username-display">—</div>
+            <a class="profile-repo" id="repo-display" href="#" target="_blank">—</a>
+          </div>
+        </div>
+
+        <!-- E/M/H Stats -->
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-value stat-easy"   id="stat-easy">—</div>
+            <div class="stat-label">Easy</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value stat-medium" id="stat-medium">—</div>
+            <div class="stat-label">Medium</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value stat-hard"   id="stat-hard">—</div>
+            <div class="stat-label">Hard</div>
+          </div>
+        </div>
+
+        <!-- 14-day Streak -->
+        <div class="streak-row">
+          <div class="streak-label">Last 14 days</div>
+          <div class="streak-grid" id="streak-grid"></div>
+        </div>
+      </div>
+
+      <!-- AI Toggle + Queue -->
+      <div class="card">
+        <div class="toggle-row">
+          <div class="toggle-label-group">
+            <span class="toggle-icon">🤖</span>
+            <div>
+              <div class="toggle-text">AI Analysis</div>
+              <div class="toggle-sub" id="ai-model-label">gpt-4o-mini</div>
+            </div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="ai-toggle">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="queue-row">
+          <div class="queue-dot idle" id="queue-dot"></div>
+          <span class="queue-text" id="queue-text">Sync queue empty</span>
+        </div>
+      </div>
+
+      <!-- Last Sync -->
+      <div class="card">
+        <div class="section-title">
+          <span>Last Sync</span>
+          <span id="history-count" style="color:#484f58;font-weight:400"></span>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="empty-history">No syncs yet — submit a solution on LeetCode!</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="settings-btn">⚙️ Settings</button>
+        <button class="btn btn-danger"    id="logout-btn">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Setup / Disconnected State -->
+    <div id="setup-state" class="hidden card">
+      <img src="../icons/icon.png" alt="CodeLedger" class="setup-icon">
+      <div class="setup-title">Connect GitHub</div>
+      <div class="setup-desc">Link your GitHub account to automatically sync LeetCode solutions to a repository.</div>
+      <button class="btn btn-primary" id="setup-btn">🚀 Get Started</button>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span class="footer-version">CodeLedger v1.1</span>
+    <span class="footer-link" id="feedback-link">View on GitHub ↗</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
